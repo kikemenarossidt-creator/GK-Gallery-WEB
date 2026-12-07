@@ -690,5 +690,35 @@ d.addEventListener('toggle',function(){if(d.open){document.querySelectorAll('.op
   document.addEventListener('click',function(e){opts.forEach(function(d){if(d.open&&!d.contains(e.target))d.open=false;});});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')opts.forEach(function(d){d.open=false;});});
 })();
-</script></body>
+</script><!--
+  Contador de visitas GK Gallery
+  Pégalo en gk-gallery.html justo ANTES de </body> (al final del archivo).
+  No guarda nada personal: solo la página, un número al azar del navegador
+  (para contar visitantes distintos) y de qué sitio llegó la persona.
+-->
+<script>
+(function () {
+  var id = null;
+  try {
+    id = localStorage.getItem("gk_visitante");
+    if (!id) {
+      id = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : Date.now().toString(36) + Math.random().toString(36).slice(2);
+      localStorage.setItem("gk_visitante", id);
+    }
+  } catch (e) {}
+  var datos = JSON.stringify({
+    pagina: location.pathname || "/",
+    visitante: id,
+    referrer: document.referrer || ""
+  });
+  var url = "https://gk-gallery.onrender.com/api/public/visita";
+  try {
+    if (navigator.sendBeacon && navigator.sendBeacon(url, datos)) return;
+  } catch (e) {}
+  try { fetch(url, { method: "POST", body: datos, mode: "no-cors", keepalive: true }); } catch (e) {}
+})();
+</script>
+</body>
 </html>
